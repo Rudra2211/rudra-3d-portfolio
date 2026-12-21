@@ -10,8 +10,8 @@ import { SKILLS } from "../constants/skills";
 import { usePreloader } from "../components/layout/preloader";
 
 gsap.registerPlugin(ScrollTrigger);
-// VITE_REVEAL=code builds the "code to human" hero (preview); default is the headset reveal
-const CODE = import.meta.env.VITE_REVEAL === "code";
+// default is the "code to human" hero; VITE_REVEAL=headset builds the older headset reveal
+const CODE = import.meta.env.VITE_REVEAL !== "headset";
 const HeadReveal = lazy(() => (CODE ? import("./HeadRevealCode") : import("./HeadReveal")));
 
 const GITHUB = "https://github.com/Rudra2211";
@@ -370,7 +370,6 @@ function Stack() {
 const CREDITS = [
   ["3D keyboard, keycap sounds and scroll choreography", "Naresh Khatri, 3d-portfolio (MIT)", "https://github.com/Naresh-Khatri/3d-portfolio"],
   ["Hero avatar", "Ready Player Me sample avatar, via the three.js examples", "https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf"],
-  ["VR headset", "\"Oculus Quest VR Headset\" by blackcube4 (CC BY 4.0), via Objaverse", "https://sketchfab.com/3d-models/0d6c1d6aa3f747a5b35f8105ed585418"],
   ["Project scaffold", "Liron Abutbul / Adrian Hajdin, reactjs18-3d-portfolio (MIT)", "https://github.com/ladunjexa/reactjs18-3d-portfolio"],
   ["Technology icons", "Devicon (MIT)", "https://github.com/devicons/devicon"],
   ["Keyboard renderer", "@chibi3d/runtime (MIT)", "https://www.npmjs.com/package/@chibi3d/runtime"],

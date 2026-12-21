@@ -135,7 +135,7 @@ const projects: TProject[] = [
   {
     name: "3D Portfolio (this site)",
     description:
-      "This website: React, React Three Fiber and GSAP scroll scenes, a hover-reveal avatar with custom shaders, procedural strand hair and a playable 3D keyboard for skills. Hosted on Cloudflare Pages.",
+      "This website: React, React Three Fiber and GSAP scroll scenes, a code-to-human avatar reveal with custom shaders, procedural strand hair and a playable 3D keyboard for skills. Hosted on Cloudflare Pages.",
     tags: [
       { name: "react", color: "blue-text-gradient" },
       { name: "threejs", color: "green-text-gradient" },
