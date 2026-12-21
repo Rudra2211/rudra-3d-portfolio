@@ -142,7 +142,7 @@ const projects: TProject[] = [
       { name: "gsap", color: "pink-text-gradient" },
     ],
     image: "box",
-    sourceCodeLink: "https://github.com/OMJOSHI15/rudra-3d-portfolio",
+    sourceCodeLink: "https://github.com/Rudra2211/rudra-3d-portfolio",
   },
 ];
 
