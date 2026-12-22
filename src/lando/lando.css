@@ -164,3 +164,62 @@ body { background: var(--ink); }
 .ld-skill-read p { margin-top: 8px; font-family: "Inter Tight", system-ui, sans-serif; font-size: 15px; color: #c9c8bd; }
 @media (max-width: 768px) { .ld-skill-read { left: 18px; right: 18px; bottom: 56px; } }
 @media (max-height: 640px) { .ld-card .tags .ld-pill { padding: 2px 9px; font-size: 11px; } }
+
+/* ---------- upgrade: finishing layer ---------- */
+.ld-boot { position: absolute; left: 32px; top: 76px; margin: 0; font: 13px/1.7 ui-monospace, Menlo, Consolas, monospace; color: #9fb25a; white-space: pre; }
+.ld-boot div:last-child { color: var(--lime); }
+.ld-boot .caret { animation: ld-blink 1s steps(1) infinite; color: var(--lime); }
+@keyframes ld-blink { 50% { opacity: 0; } }
+@media (max-width: 768px) { .ld-boot { left: 18px; top: 64px; font-size: 11px; } }
+
+.ld-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 90; background: var(--lime); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+.ld-nav .where { color: var(--lime); font-variant-numeric: tabular-nums; }
+.ld-nav.on-light .where { color: inherit; font-weight: 700; }
+
+.ld-rain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; transition: opacity .4s; }
+.ld-hero .name { z-index: 0; }
+.ld-hero .hint.touch { display: none; }
+@media (hover: none) { .ld-hero .hint { display: none; } .ld-hero .hint.touch { display: block; } }
+@media (max-width: 768px) { .ld-hero .hint.touch { bottom: 34px; left: 18px; transform: none; } }
+
+/* custom cursor (fine pointers only) */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+.ld-cursor { position: fixed; inset: 0; pointer-events: none; z-index: 200; transition: opacity .3s; }
+.ld-cursor.off { opacity: 0; }
+.ld-cursor .dot, .ld-cursor .ring { position: fixed; left: 0; top: 0; border-radius: 50%; pointer-events: none; }
+.ld-cursor .dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--lime); mix-blend-mode: difference; }
+.ld-cursor .ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid var(--lime); display: grid; place-items: center;
+  transition: width .35s cubic-bezier(.2,.8,.2,1), height .35s cubic-bezier(.2,.8,.2,1), margin .35s cubic-bezier(.2,.8,.2,1), background .3s; }
+.ld-cursor .ring.big { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(212,255,43,.12); }
+.ld-cursor .ring span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); white-space: nowrap; }
+.ld-cursor .ring:has(span:not(:empty)) { width: 92px; height: 92px; margin: -46px 0 0 -46px; background: var(--lime); }
+
+/* project cards: glyph texture, lift, source label */
+.ld-card { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.ld-card:hover { transform: translateY(-8px) rotate(-.6deg); }
+.ld-card .art .glyphs { position: absolute; inset: -10px; font: 600 11px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); opacity: .09;
+  word-break: break-all; pointer-events: none; transition: opacity .4s, transform 1.2s cubic-bezier(.2,.8,.2,1); }
+.ld-card:hover .art .glyphs { opacity: .2; transform: translateY(-14px); }
+.ld-card .tags .src { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--cream); opacity: .6; transition: opacity .3s, transform .3s; }
+.ld-card:hover .tags .src { opacity: 1; transform: translate(2px, -2px); color: var(--lime); }
+
+/* footer bottom row */
+.ld-foot .credits .bottom { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; margin-top: 18px; color: var(--cream); font-size: 13px; }
+.ld-foot .credits .bottom a.top { text-decoration: none; color: var(--lime); }
+
+/* accessibility */
+.ld-skip { position: fixed; left: 12px; top: -60px; z-index: 300; background: var(--lime); color: var(--ink); padding: 10px 16px; border-radius: 999px; font-weight: 700; }
+.ld-skip:focus { top: 12px; }
+.ld :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 6px; }
+
+/* phones: tighter experience cards */
+@media (max-width: 768px) {
+  .ld-jcard { min-height: 200px; padding: 22px; }
+  .ld-jcard .disp { font-size: clamp(56px, 17vw, 96px); }
+  .ld-job .split { gap: 14px; }
+}
+@media (max-width: 768px) { .ld-nav .meta { display: inline; font-size: 0; } .ld-nav .meta .where { font-size: 12px; } }
+.ld-hero .decode { margin-top: 14px; display: flex; align-items: baseline; gap: 6px; }
+.ld-hero .decode .disp { font-size: 34px; color: var(--lime); font-variant-numeric: tabular-nums; }
+@media (max-width: 768px) { .ld-hero .decode .disp { font-size: 26px; } }
+@media (max-width: 768px) { .ld-hero .hint.touch { bottom: 8px; } }

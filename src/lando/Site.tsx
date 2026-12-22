@@ -8,6 +8,7 @@ import { config } from "../constants/config";
 import { experiences, projects, leadership } from "../constants";
 import { SKILLS } from "../constants/skills";
 import { usePreloader } from "../components/layout/preloader";
+import { scramble, Cursor, Progress, useSection, CodeRain, useMagnetic, LocalTime, REDUCED } from "./extras";
 
 gsap.registerPlugin(ScrollTrigger);
 // default is the "code to human" hero; VITE_REVEAL=headset builds the older headset reveal
@@ -38,6 +39,16 @@ function Split({ text, className = "", as: Tag = "span" }: { text: string; class
   );
 }
 
+const BOOT: [number, string][] = [
+  [0, "> boot rudra.exe"],
+  [12, "> mount avatar.glb ............ ok"],
+  [30, "> compile glyph shaders ....... ok"],
+  [48, "> grow 3,600 strands of hair .. ok"],
+  [66, "> wire 18 keys to skills ...... ok"],
+  [84, "> encrypt identity ............ ok"],
+  [100, "> ready. decode him."],
+];
+
 function Loader({ onEnter }: { onEnter: () => void }) {
   const { isLoading, bypassLoading } = usePreloader();
   const [n, setN] = useState(0);
@@ -52,6 +63,7 @@ function Loader({ onEnter }: { onEnter: () => void }) {
     return () => window.clearInterval(id);
   }, [isLoading]);
   const ready = n >= 100;
+  const log = BOOT.filter(([at]) => n >= at);
   const enter = () => {
     setGone(true);
     onEnter();
@@ -62,6 +74,10 @@ function Loader({ onEnter }: { onEnter: () => void }) {
         <span>rudra patel</span>
         <span>portfolio · {new Date().getFullYear()}</span>
       </div>
+      <pre className="ld-boot" aria-hidden>
+        {log.map(([, line]) => <div key={line}>{line}</div>)}
+        {!ready && <span className="caret">_</span>}
+      </pre>
       <div>
         <div className="disp count">{String(n).padStart(3, "0")}</div>
         <div className="bar"><i style={{ width: `${n}%` }} /></div>
@@ -81,6 +97,12 @@ const LIGHT = ["about", "job", "stack"];
 function Nav() {
   const [open, setOpen] = useState(false);
   const [light, setLight] = useState(false);
+  const where = useSection(NAV.map((n) => n.id), NAV.map((n) => n.label));
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, []);
   useEffect(() => {
     // Ink nav over cream/lime sections, cream nav over dark ones (replaces the blend mode, which turned blue on lime).
     const check = () => setLight(LIGHT.some((id) => {
@@ -95,14 +117,15 @@ function Nav() {
     <>
       <header className={`ld-nav ${light ? "on-light" : ""}`}>
         <a href="#top" className="disp mark" aria-label="Home">RP</a>
-        <span className="meta">cs student · developer · 3d builder</span>
-        <button className="ld-menu-btn" onClick={() => setOpen(true)}>menu</button>
+        <span className="meta"><span className="where">{where}</span> · cs student · developer · 3d builder</span>
+        <button className="ld-menu-btn" onClick={() => setOpen(true)} aria-expanded={open}>menu</button>
       </header>
       <div className={`ld-menu ${open ? "open" : ""}`} aria-hidden={!open}>
         <button className="ld-btn ghost close" onClick={() => setOpen(false)}>close ✕</button>
         <nav>
           {NAV.map((l) => (
-            <a key={l.id} href={`#${l.id}`} className="disp big" onClick={() => setOpen(false)}>
+            <a key={l.id} href={`#${l.id}`} className="disp big" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}
+              onPointerEnter={(e) => scramble(e.currentTarget, 450)}>
               {l.label}
             </a>
           ))}
@@ -124,6 +147,8 @@ function Hero() {
   const sec = useRef<HTMLElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const state = useRef<RevealState>({ mx: -9999, my: -9999, inside: false, progress: 0, touch: false });
+  const fade = useRef(0);
+  const pct = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     state.current.touch = window.matchMedia("(hover: none)").matches;
@@ -158,6 +183,8 @@ function Hero() {
       end: "bottom bottom",
       onUpdate: (self) => {
         state.current.progress = self.progress;
+        fade.current = Math.min(1, self.progress / 0.5);
+        if (pct.current) pct.current.textContent = String(Math.round(Math.min(1, self.progress / 0.55) * 100)).padStart(3, "0");
         if (ring.current && self.progress > 0.15) ring.current.style.opacity = "0";
       },
     });
@@ -178,6 +205,7 @@ function Hero() {
   return (
     <section id="top" ref={sec} className="ld-sec ld-hero">
       <div className="stage">
+        <CodeRain fade={fade} />
         <div className="disp name">Rudra</div>
         <Suspense fallback={null}>
           <HeadReveal state={state} />
@@ -186,6 +214,7 @@ function Hero() {
         <span className="sig">Rudra</span>
         <div className="corner tl">
           <span className="ld-label">computer science · algoma university · class of 2028</span>
+          {CODE && <div className="decode"><span className="ld-label">identity decoded</span> <span ref={pct} className="disp">000</span><span className="disp">%</span></div>}
         </div>
         <div className="corner bl">
           <h1 className="disp">Rudra Patel</h1>
@@ -199,6 +228,7 @@ function Hero() {
           <a href="#contact" className="ld-btn" style={{ marginTop: 14 }}>Get in touch ↗</a>
         </div>
         <span className="hint">{CODE ? "move your cursor over the code · scroll to decode" : "move your cursor over the face · scroll to put the headset on"}</span>
+        <span className="hint touch">{CODE ? "tap the code · scroll to decode" : "tap the face · scroll for the headset"}</span>
       </div>
     </section>
   );
@@ -274,8 +304,10 @@ function Work() {
 function FragmentCard({ i, p }: { i: number; p: (typeof projects)[number] }) {
   return (
     <>
-      <a className="ld-card" href={p.sourceCodeLink} target="_blank" rel="noreferrer">
+      <a className="ld-card" href={p.sourceCodeLink} target="_blank" rel="noreferrer" data-cursor="view code"
+        onPointerEnter={(e) => { const n = e.currentTarget.querySelector<HTMLElement>(".num"); if (n) scramble(n, 400); }}>
         <div className="art" style={{ background: ART[i % ART.length] }}>
+          <span className="glyphs" aria-hidden>{p.tags.map((t) => `<${t.name}/> `).join("").repeat(14)}</span>
           <span className="disp num">{String(i + 1).padStart(2, "0")}</span>
           <span className="disp">{p.name}</span>
         </div>
@@ -286,6 +318,7 @@ function FragmentCard({ i, p }: { i: number; p: (typeof projects)[number] }) {
             {p.tags.map((t) => (
               <span key={t.name} className="ld-pill">{t.name}</span>
             ))}
+            <span className="src">source ↗</span>
           </div>
         </div>
       </a>
@@ -417,7 +450,11 @@ function Footer() {
         {CREDITS.map(([what, who, href]) => (
           <span key={href}>{what}: <a href={href} target="_blank" rel="noreferrer">{who}</a></span>
         ))}
-        <span style={{ marginTop: 12 }}>© {new Date().getFullYear()} {config.html.fullName}</span>
+        <div className="bottom">
+          <span>© {new Date().getFullYear()} {config.html.fullName}</span>
+          <span>sault ste. marie, on · <LocalTime /></span>
+          <a href="#top" className="top">back to top ↑</a>
+        </div>
       </div>
     </footer>
   );
@@ -425,6 +462,7 @@ function Footer() {
 
 export default function Site() {
   const [entered, setEntered] = useState(false);
+  useMagnetic();
 
   useEffect(() => {
     if (!entered) return;
@@ -438,13 +476,16 @@ export default function Site() {
       });
       // masked word reveals
       gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {
-        gsap.from(el.querySelectorAll(".ld-word"), {
+        const words = el.querySelectorAll<HTMLElement>(".ld-word");
+        gsap.from(words, {
           yPercent: 110, duration: 0.9, ease: "power4.out", stagger: 0.06,
-          scrollTrigger: { trigger: el, start: "top 88%" },
+          scrollTrigger: { trigger: el, start: "top 88%", onEnter: () => words.forEach((w, k) => setTimeout(() => scramble(w, 650), k * 60)) },
         });
       });
       gsap.from(".ld-hero .name", { yPercent: 30, opacity: 0, duration: 1.4, ease: "power4.out", delay: 0.3 });
       gsap.from(".ld-hero .corner, .ld-hero .sig", { y: 40, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.08, delay: 0.6 });
+      const h1 = document.querySelector<HTMLElement>(".ld-hero h1");
+      if (h1 && !REDUCED) setTimeout(() => scramble(h1, 1100), 700);
     });
     ScrollTrigger.refresh();
     return () => ctx.revert();
@@ -452,6 +493,9 @@ export default function Site() {
 
   return (
     <div className="ld">
+      <a href="#about" className="ld-skip">Skip to content</a>
+      <Cursor />
+      <Progress />
       <Loader onEnter={() => setEntered(true)} />
       <Nav />
       <main>

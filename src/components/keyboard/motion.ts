@@ -77,7 +77,8 @@ export function createKeyboardMotion(
   };
   const pose = () => {
     const mobile = window.innerWidth < 768;
-    const fit = Math.min(1, window.innerWidth / window.innerHeight * 1.05);
+    // portrait phones: the aspect ratio alone made the keyboard tiny, so keep it at least ~2/3 size
+    const fit = Math.min(1, Math.max(mobile ? 0.66 : 0, window.innerWidth / window.innerHeight * 1.05));
     const [centerX, centerY, centerZ] = scene.document.camera.target;
     const size = section === "hidden" || section === "hero" ? 0.001 : fit * (section === "hero" ? 0.8 : section === "contact" ? 0.75 : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
     const right = !mobile && section === "hero" ? 2.5 : !mobile && section === "contact" ? 3.8 : 0;
